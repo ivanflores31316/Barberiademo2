@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barber Pro Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        .header-font {
+            font-family: 'Bebas Neue', cursive;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .barber-pole {
+            background: repeating-linear-gradient(
+                45deg,
+                #ef4444,
+                #ef4444 10px,
+                #ffffff 10px,
+                #ffffff 20px,
+                #3b82f6 20px,
+                #3b82f6 30px,
+                #ffffff 30px,
+                #ffffff 40px
+            );
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Navegación -->
+    <nav class="sticky top-0 z-50 glass-card p-4 mb-6">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-3xl header-font tracking-widest text-white flex items-center gap-2 cursor-pointer" onclick="switchTab('booking')">
+                <div class="w-2 h-8 barber-pole rounded-full"></div>
+                BARBER PRO STUDIO
+            </h1>
+            <div class="flex gap-4">
+                <button onclick="switchTab('booking')" class="hover:text-blue-400 transition flex items-center gap-1">
+                    <i class="fas fa-cut text-sm"></i> Agendar
+                </button>
+                <button onclick="checkAdminAccess()" class="hover:text-blue-400 transition flex items-center gap-1">
+                    <i class="fas fa-lock text-sm"></i> Admin
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4">
+        
+        <!-- SECCIÓN: AGENDAR CITA -->
+        <section id="tab-booking" class="tab-content">
+            <div class="grid md:grid-cols-2 gap-8">
+                
+                <div class="glass-card p-6 rounded-2xl">
+                    <h2 class="text-2xl font-semibold mb-6 flex items-center gap-2">
+                        <i class="fas fa-calendar-plus text-blue-400"></i> Agendar Cita
+                    </h2>
+                    
+                    <form id="appointment-form" class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-1">Nombre Completo</label>
+                            <input type="text" id="cust-name" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">Servicio</label>
+                                <select id="service-select" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">Barbero</label>
+                                <select id="barber" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+                                    <option value="Carlos">Carlos</option>
+                                    <option value="Mateo">Mateo</option>
+                                    <option value="Luis">Luis</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">Fecha</label>
+                                <input type="date" id="date" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">Hora</label>
+                                <input type="time" id="time" required class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-blue-900/20 border border-blue-800/50 rounded-lg">
+                            <p class="text-xs text-blue-300"><i class="fas fa-info-circle mr-1"></i> Se requiere un depósito del 30% para confirmar la reserva.</p>
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition transform hover:scale-[1.02]">
+                            CONTINUAR AL PAGO
+                        </button>
+                    </form>
+                </div>
+
+                <div class="space-y-6 text-center md:text-left">
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h2 class="text-xl font-bold mb-4">Lista de Precios</h2>
+                        <div id="services-display-list" class="space-y-3"></div>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&q=80&w=800" class="rounded-2xl shadow-xl border border-white/10" alt="Barberia">
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: ADMIN -->
+        <section id="tab-admin" class="tab-content hidden">
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-blue-500">
+                    <p class="text-gray-400 text-sm">Citas Pendientes</p>
+                    <h3 class="text-3xl font-bold" id="stat-pending">0</h3>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-green-500">
+                    <p class="text-gray-400 text-sm">Ingresos (Aprobados)</p>
+                    <h3 class="text-3xl font-bold" id="stat-revenue">$0.00</h3>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-purple-500">
+                    <p class="text-gray-400 text-sm">Total Citas</p>
+                    <h3 class="text-3xl font-bold" id="stat-total">0</h3>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-4 gap-6">
+                <div class="lg:col-span-3 glass-card rounded-2xl overflow-hidden">
+                    <div class="p-6 border-b border-slate-700 flex justify-between">
+                        <h2 class="text-xl font-bold">Panel de Control</h2>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-800 text-gray-400 text-xs uppercase">
+                                <tr>
+                                    <th class="p-4">Cliente / Servicio</th>
+                                    <th class="p-4">Fecha/Hora</th>
+                                    <th class="p-4">Depósito</th>
+                                    <th class="p-4">Estado</th>
+                                    <th class="p-4 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointments-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl h-fit">
+                    <h2 class="font-bold mb-4">Ajustes</h2>
+                    <div id="pricing-editor" class="space-y-3 mb-6"></div>
+                    <button onclick="savePrices()" class="w-full bg-green-600 hover:bg-green-700 py-2 rounded font-bold text-sm">GUARDAR PRECIOS</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL DE PAGO -->
+    <div id="payment-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/90 backdrop-blur p-4">
+        <div class="glass-card p-8 rounded-3xl w-full max-w-md">
+            <h2 class="text-2xl font-bold mb-2">Confirmar Reserva</h2>
+            <div id="payment-summary" class="mb-6 p-4 bg-slate-800 rounded-xl border border-slate-700">
+                <!-- Resumen de costos dinámico -->
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Número de Tarjeta</label>
+                    <input type="text" placeholder="xxxx xxxx xxxx xxxx" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 text-center tracking-widest outline-none focus:border-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="text" placeholder="MM/YY" class="bg-slate-900 border border-slate-700 rounded-lg p-3 text-center outline-none focus:border-blue-500">
+                    <input type="text" placeholder="CVV" class="bg-slate-900 border border-slate-700 rounded-lg p-3 text-center outline-none focus:border-blue-500">
+                </div>
+                <div class="flex gap-4 pt-4">
+                    <button onclick="closePayment()" class="flex-1 bg-slate-700 py-3 rounded-xl">Cancelar</button>
+                    <button onclick="processPayment()" class="flex-1 bg-blue-600 py-3 rounded-xl font-bold">PAGAR AHORA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ACCESO ADMIN -->
+    <div id="password-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card p-8 rounded-3xl w-full max-w-sm text-center">
+            <h2 class="text-2xl font-bold mb-4">Admin Access</h2>
+            <input type="password" id="admin-pass" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 mb-4 text-center tracking-widest outline-none">
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 bg-slate-700 py-2 rounded-lg">Cerrar</button>
+                <button onclick="verifyPassword()" class="flex-1 bg-blue-600 py-2 rounded-lg font-bold">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-6 py-3 rounded-xl shadow-2xl transform translate-y-24 transition duration-300 opacity-0 pointer-events-none z-[200]">
+        <span id="toast-message"></span>
+    </div>
+
+    <script>
+        const defaultServices = [
+            { id: 1, name: "Corte Clásico", price: 15.00 },
+            { id: 2, name: "Barba Premium", price: 10.00 },
+            { id: 3, name: "Combo Imperial", price: 25.00 }
+        ];
+
+        let appointments = JSON.parse(localStorage.getItem('barber_v2_appointments')) || [];
+        let services = JSON.parse(localStorage.getItem('barber_v2_services')) || defaultServices;
+        let currentPendingAppointment = null;
+        const ADMIN_SECRET = "admin123";
+
+        window.onload = () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').min = today;
+            updateUI();
+        };
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            if (tab === 'admin') renderAdmin();
+        }
+
+        // --- LÓGICA DE AGENDADO Y VALIDACIÓN ---
+        document.getElementById('appointment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const barber = document.getElementById('barber').value;
+            const date = document.getElementById('date').value;
+            const time = document.getElementById('time').value;
+
+            // VALIDAR SI EL HORARIO ESTÁ OCUPADO PARA ESE BARBERO
+            const isTaken = appointments.some(app => 
+                app.barber === barber && 
+                app.date === date && 
+                app.time === time &&
+                app.status !== 'Rechazada'
+            );
+
+            if (isTaken) {
+                showToast("Este horario ya está reservado con este barbero.", "bg-red-600");
+                return;
+            }
+
+            const serviceEl = document.getElementById('service-select');
+            const selectedSrv = services.find(s => s.name === serviceEl.value);
+            
+            const deposit = selectedSrv.price * 0.30;
+
+            currentPendingAppointment = {
+                id: Date.now(),
+                customer: document.getElementById('cust-name').value,
+                service: selectedSrv.name,
+                fullPrice: selectedSrv.price,
+                deposit: deposit,
+                barber: barber,
+                date: date,
+                time: time,
+                status: 'Pendiente'
+            };
+
+            openPayment(selectedSrv.price, deposit);
+        });
+
+        function openPayment(total, deposit) {
+            const summary = document.getElementById('payment-summary');
+            summary.innerHTML = `
+                <div class="flex justify-between mb-2"><span>Total Servicio:</span> <span>$${total.toFixed(2)}</span></div>
+                <div class="flex justify-between font-bold text-blue-400"><span>Anticipo (30%):</span> <span>$${deposit.toFixed(2)}</span></div>
+                <p class="text-[10px] text-gray-500 mt-2 italic">* El resto se paga en la barbería.</p>
+            `;
+            document.getElementById('payment-modal').classList.remove('hidden');
+        }
+
+        function closePayment() {
+            document.getElementById('payment-modal').classList.add('hidden');
+            currentPendingAppointment = null;
+        }
+
+        function processPayment() {
+            // Simulación de procesamiento de pago
+            appointments.push(currentPendingAppointment);
+            saveData();
+            document.getElementById('appointment-form').reset();
+            closePayment();
+            showToast("¡Pago exitoso! Cita enviada para aprobación.");
+        }
+
+        // --- ADMINISTRACIÓN ---
+        function checkAdminAccess() {
+            document.getElementById('password-modal').classList.remove('hidden');
+        }
+
+        function verifyPassword() {
+            if (document.getElementById('admin-pass').value === ADMIN_SECRET) {
+                document.getElementById('password-modal').classList.add('hidden');
+                switchTab('admin');
+            } else {
+                showToast("Acceso Denegado", "bg-red-600");
+            }
+        }
+
+        function closeModal() { document.getElementById('password-modal').classList.add('hidden'); }
+
+        function updateStatus(id, newStatus) {
+            const index = appointments.findIndex(a => a.id === id);
+            if (index !== -1) {
+                appointments[index].status = newStatus;
+                saveData();
+                showToast(`Cita ${newStatus.toLowerCase()}`);
+            }
+        }
+
+        function renderAdmin() {
+            const list = document.getElementById('appointments-list');
+            list.innerHTML = '';
+            
+            let revenue = 0;
+            let pendingCount = 0;
+
+            appointments.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).forEach(app => {
+                if(app.status === 'Pendiente') pendingCount++;
+                if(app.status === 'Aprobada') revenue += app.fullPrice;
+
+                const statusColor = {
+                    'Pendiente': 'bg-yellow-500/20 text-yellow-500',
+                    'Aprobada': 'bg-green-500/20 text-green-500',
+                    'Rechazada': 'bg-red-500/20 text-red-500'
+                };
+
+                const row = document.createElement('tr');
+                row.className = "border-b border-slate-800 hover:bg-slate-800/40 transition";
+                row.innerHTML = `
+                    <td class="p-4">
+                        <div class="font-bold">${app.customer}</div>
+                        <div class="text-xs text-blue-400">${app.service}</div>
+                    </td>
+                    <td class="p-4 text-xs">
+                        <div>${app.date}</div>
+                        <div class="text-gray-500">${app.time} - ${app.barber}</div>
+                    </td>
+                    <td class="p-4 text-xs font-mono text-green-400">$${app.deposit.toFixed(2)}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 rounded text-[10px] font-bold ${statusColor[app.status]}">${app.status}</span>
+                    </td>
+                    <td class="p-4">
+                        <div class="flex gap-2 justify-center">
+                            <button onclick="updateStatus(${app.id}, 'Aprobada')" class="h-8 w-8 rounded-full bg-green-600 hover:bg-green-500 flex items-center justify-center transition"><i class="fas fa-check text-xs text-white"></i></button>
+                            <button onclick="updateStatus(${app.id}, 'Rechazada')" class="h-8 w-8 rounded-full bg-red-600 hover:bg-red-500 flex items-center justify-center transition"><i class="fas fa-times text-xs text-white"></i></button>
+                            <button onclick="deleteApp(${app.id})" class="h-8 w-8 rounded-full bg-slate-700 hover:bg-slate-600 flex items-center justify-center transition"><i class="fas fa-trash text-xs text-white"></i></button>
+                        </div>
+                    </td>
+                `;
+                list.appendChild(row);
+            });
+
+            document.getElementById('stat-pending').innerText = pendingCount;
+            document.getElementById('stat-revenue').innerText = `$${revenue.toFixed(2)}`;
+            document.getElementById('stat-total').innerText = appointments.length;
+        }
+
+        function deleteApp(id) {
+            if(confirm("¿Eliminar registro permanentemente?")) {
+                appointments = appointments.filter(a => a.id !== id);
+                saveData();
+            }
+        }
+
+        // --- PRECIOS ---
+        function renderPricingEditor() {
+            const editor = document.getElementById('pricing-editor');
+            editor.innerHTML = services.map((s, idx) => `
+                <div class="bg-slate-900/50 p-2 rounded border border-slate-700">
+                    <input type="text" onchange="services[${idx}].name=this.value" value="${s.name}" class="w-full bg-transparent text-xs mb-1 outline-none text-gray-300">
+                    <input type="number" onchange="services[${idx}].price=parseFloat(this.value)" value="${s.price}" class="w-full bg-transparent font-bold text-blue-400 outline-none">
+                </div>
+            `).join('');
+        }
+
+        function savePrices() {
+            localStorage.setItem('barber_v2_services', JSON.stringify(services));
+            updateUI();
+            showToast("Precios actualizados");
+        }
+
+        function updateUI() {
+            renderServicesInForm();
+            renderServicesInDisplay();
+            renderPricingEditor();
+            renderAdmin();
+        }
+
+        function renderServicesInForm() {
+            document.getElementById('service-select').innerHTML = services.map(s => `<option value="${s.name}">${s.name} ($${s.price})</option>`).join('');
+        }
+
+        function renderServicesInDisplay() {
+            document.getElementById('services-display-list').innerHTML = services.map(s => `
+                <div class="flex justify-between items-center p-3 bg-slate-800/50 rounded-lg">
+                    <span>${s.name}</span>
+                    <span class="font-bold text-blue-400">$${s.price.toFixed(2)}</span>
+                </div>
+            `).join('');
+        }
+
+        function saveData() {
+            localStorage.setItem('barber_v2_appointments', JSON.stringify(appointments));
+            updateUI();
+        }
+
+        function showToast(msg, bgColor = "bg-green-600") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.className = `fixed bottom-6 right-6 ${bgColor} text-white px-6 py-3 rounded-xl shadow-2xl transition duration-300 z-[200] opacity-100 translate-y-0`;
+            setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-24'); }, 3000);
+        }
+    </script>
+</body>
+</html>
